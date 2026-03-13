@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Жаным 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --cream: #fdf6f0; --blush: #f7d6d0; --rose: #e8a0a0;
+    --deep: #8b5e6a; --shadow: rgba(139,94,106,0.15);
+  }
+  html,body { width:100%; min-height:100vh; overflow-x:hidden; }
+  body { font-family:'Lato',sans-serif; background:var(--cream); }
+
+  #bg-canvas { position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none; }
+
+  #page {
+    position:relative;z-index:1;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:40px 20px;
+    opacity:0;animation:pageReveal 2s ease 0.5s forwards;
+  }
+  @keyframes pageReveal {
+    from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)}
+  }
+
+  .flower-side {
+    position:fixed;top:0;
+    width:clamp(140px,21vw,290px);height:100vh;
+    z-index:2;pointer-events:none;overflow:hidden;
+  }
+  .flower-side.left{left:0}
+  .flower-side.right{right:0;transform:scaleX(-1)}
+  .flower-side svg{width:100%;height:100%}
+
+  #petal-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+  #center {
+    max-width:640px;width:100%;text-align:center;
+    position:relative;z-index:5;
+    padding:50px clamp(20px,6vw,58px);
+    background:rgba(255,252,249,0.80);
+    backdrop-filter:blur(14px);
+    border-radius:32px;
+    border:1px solid rgba(244,210,200,0.5);
+    box-shadow:0 20px 80px var(--shadow),0 4px 20px rgba(255,200,180,0.18);
+  }
+  .subtitle-top {
+    font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-size:clamp(12px,2vw,15px);color:var(--rose);
+    letter-spacing:4px;text-transform:uppercase;margin-bottom:16px;
+    opacity:0;animation:fadeUp 1s ease 1.2s forwards;
+  }
+  h1 {
+    font-family:'Cormorant Garamond',serif;font-weight:300;
+    font-size:clamp(30px,6.5vw,66px);color:var(--deep);
+    line-height:1.15;margin-bottom:18px;
+    opacity:0;animation:fadeUp 1s ease 1.5s forwards;
+  }
+  h1 em{font-style:italic;color:var(--rose)}
+  .divider {
+    width:80px;height:1px;
+    background:linear-gradient(90deg,transparent,var(--rose),transparent);
+    margin:0 auto 0;
+    opacity:0;animation:fadeUp 1s ease 1.8s forwards;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)}}
+
+  #game-area {
+    position:relative;z-index:5;width:100%;max-width:640px;margin-top:26px;
+    opacity:0;animation:fadeUp 1s ease 2s forwards;
+  }
+  .game-card {
+    background:rgba(255,252,249,0.84);backdrop-filter:blur(10px);
+    border-radius:24px;border:1px solid rgba(244,210,200,0.5);
+    box-shadow:0 12px 48px var(--shadow);
+    padding:clamp(22px,5vw,42px);text-align:center;
+  }
+  .game-title{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,4vw,30px);color:var(--deep);margin-bottom:8px}
+  .game-desc{font-size:14px;color:#b08888;margin-bottom:22px;line-height:1.6}
+
+  #hearts-field {
+    position:relative;width:100%;height:210px;
+    background:rgba(255,240,240,0.4);border-radius:16px;overflow:hidden;
+    border:1px solid rgba(240,200,200,0.3);margin-bottom:18px;
+  }
+  .heart-btn {
+    position:absolute;background:none;border:none;
+    font-size:30px;cursor:pointer;line-height:1;
+    animation:heartPop 0.3s ease;
+    filter:drop-shadow(0 2px 6px rgba(200,80,80,0.3));
+    transition:transform 0.1s;
+  }
+  .heart-btn:hover{transform:scale(1.3)}
+  @keyframes heartPop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:1}}
+
+  .score-bar{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--deep);margin-bottom:8px;
+  }
+  .progress-wrap{width:100%;height:8px;background:rgba(240,200,200,0.3);border-radius:4px;overflow:hidden;margin-bottom:18px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--rose),#e87070);border-radius:4px;transition:width 0.3s ease;width:0%}
+
+  #start-btn{
+    padding:14px 40px;background:linear-gradient(135deg,var(--rose),#c96060);
+    border:none;color:#fff;border-radius:50px;
+    font-family:'Cormorant Garamond',serif;font-size:20px;cursor:pointer;
+    box-shadow:0 6px 24px rgba(200,100,100,.35);transition:all .3s;
+  }
+  #start-btn:hover{transform:scale(1.05)}
+
+  #no-btn{
+    position:absolute;padding:12px 28px;
+    border:2px solid var(--rose);background:transparent;
+    color:var(--rose);border-radius:50px;
+    font-family:'Cormorant Garamond',serif;font-size:18px;cursor:pointer;
+    white-space:nowrap;transition:color .2s;
+  }
+  #yes-btn{
+    padding:14px 36px;background:linear-gradient(135deg,var(--rose),#c96060);
+    border:none;color:white;border-radius:50px;
+    font-family:'Cormorant Garamond',serif;font-size:20px;cursor:pointer;
+    box-shadow:0 6px 24px rgba(200,100,100,.35);transition:all .3s;
+  }
+  #yes-btn:hover{transform:scale(1.05)}
+  .btn-row{
+    display:flex;justify-content:center;gap:24px;align-items:center;
+    position:relative;min-height:70px;margin-top:16px;
+  }
+  #phase-hearts,#phase-yes{display:none}
+  #phase-hearts.active,#phase-yes.active{display:block}
+
+  /* FINALE */
+  #finale{
+    display:none;position:fixed;inset:0;z-index:100;
+    background:rgba(253,246,240,0.96);backdrop-filter:blur(18px);
+    flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:40px 20px;
+  }
+  #finale.show{display:flex;animation:finaleIn 1.2s ease}
+  @keyframes finaleIn{from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)}}
+  #finale-canvas{position:absolute;inset:0;pointer-events:none}
+  .finale-content{position:relative;z-index:2}
+  .finale-bouquet{
+    width:clamp(200px,44vw,340px);margin-bottom:28px;
+    animation:bouquetFloat 3.5s ease-in-out infinite;
+    filter:drop-shadow(0 12px 32px rgba(200,140,140,0.22));
+  }
+  @keyframes bouquetFloat{0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-14px) rotate(2deg)}}
+  .finale-title{
+    font-family:'Cormorant Garamond',serif;font-size:clamp(26px,6vw,56px);
+    color:var(--deep);font-style:italic;margin-bottom:12px;
+    animation:glowPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes glowPulse{0%,100%{text-shadow:0 0 20px rgba(232,160,160,0.3)} 50%{text-shadow:0 0 48px rgba(232,160,160,0.8)}}
+  .finale-msg{
+    font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-size:clamp(15px,2.8vw,21px);color:#9a7070;max-width:460px;line-height:1.9;
+  }
+  .finale-close{margin-top:20px;font-size:11px;color:#c0a0a0;letter-spacing:2px;font-family:'Lato',sans-serif}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="petal-canvas"></canvas>
+
+<div class="flower-side left"><svg id="left-svg" viewBox="0 0 280 900" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div class="flower-side right"><svg id="right-svg" viewBox="0 0 280 900" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+<div id="page">
+  <div id="center">
+    <p class="subtitle-top">С любовью для тебя</p>
+    <h1>Я тебя люблю,<br><em>жаным</em> 🌸</h1>
+    <div class="divider"></div>
+  </div>
+
+  <div id="game-area">
+    <div class="game-card">
+      <div id="phase-hearts" class="active">
+        <p class="game-title">Поймай сердечки 💕</p>
+        <p class="game-desc">Нажимай на сердечки, пока они не исчезли!</p>
+        <div class="score-bar">
+          <span>❤️ <span id="score">0</span> / <span id="target-lbl">12</span></span>
+          <span id="timer-display">⏳ 20с</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+        <div id="hearts-field"></div>
+        <button id="start-btn" onclick="startHeartsGame()">Начать игру ✨</button>
+      </div>
+
+      <div id="phase-yes">
+        <p class="game-title">Последний вопрос 🌸</p>
+        <p class="game-desc">Ответь честно...</p>
+        <p style="font-family:'Cormorant Garamond',serif;font-size:clamp(20px,4vw,28px);color:var(--deep);margin-bottom:24px;">
+          Ты счастлива? 🌷
+        </p>
+        <div class="btn-row" id="btn-row">
+          <button id="yes-btn" onclick="showFinale()">Да! 💕</button>
+          <button id="no-btn">Нет</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="finale">
+  <canvas id="finale-canvas"></canvas>
+  <div class="finale-content">
+    <svg class="finale-bouquet" id="finale-svg" viewBox="0 0 340 420" xmlns="http://www.w3.org/2000/svg"></svg>
+    <h2 class="finale-title">Ты моё счастье ✨</h2>
+    <p class="finale-msg">Пусть каждый день приносит тебе<br>столько радости, сколько лилий<br>расцветает весной. Ты неповторима. 🌸</p>
+    <p class="finale-close">нажми, чтобы закрыть</p>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// BACKGROUND GRADIENT
+// ============================================================
+(function(){
+  const c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
+  let t=0;
+  function resize(){c.width=innerWidth;c.height=innerHeight}
+  resize();addEventListener('resize',resize);
+  function draw(){
+    const w=c.width,h=c.height;
+    const cx1=w*0.28+Math.sin(t*0.3)*w*0.1,cy1=h*0.3+Math.cos(t*0.25)*h*0.1;
+    const cx2=w*0.75+Math.cos(t*0.28)*w*0.08,cy2=h*0.65+Math.sin(t*0.2)*h*0.1;
+    const g1=ctx.createRadialGradient(cx1,cy1,0,cx1,cy1,w*0.9);
+    g1.addColorStop(0,'rgba(255,243,240,1)');g1.addColorStop(0.5,'rgba(252,231,224,1)');g1.addColorStop(1,'rgba(248,218,214,1)');
+    ctx.fillStyle=g1;ctx.fillRect(0,0,w,h);
+    const g2=ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,w*0.55);
+    g2.addColorStop(0,'rgba(232,246,228,0.45)');g2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g2;ctx.fillRect(0,0,w,h);
+    t+=0.007;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ============================================================
+// SVG DRAWING HELPERS
+// ============================================================
+
+// One realistic lily using bezier petals
+function svgLily(cx,cy,sc,rotOff,hue,dur,del){
+  const c1=`hsl(${hue},65%,94%)`,c2=`hsl(${hue},52%,87%)`;
+  const cVein=`hsl(${hue-5},50%,80%)`,cCtr=`hsl(${hue+8},38%,84%)`;
+  const cSt=`hsl(42,65%,72%)`,cAn=`hsl(38,72%,56%)`;
+  let petals='';
+  for(let i=0;i<6;i++){
+    const a=i*60+rotOff;
+    const outer=i%2===0;
+    const len=(outer?52:46)*sc;
+    const wid=(outer?12:10)*sc;
+    // bezier: base at center, bulge at sides, tip at len
+    petals+=`
+    <g transform="rotate(${a} ${cx} ${cy})">
+      <path d="M${cx},${cy}
+        C${cx-wid},${cy-len*0.25} ${cx-wid*1.15},${cy-len*0.65} ${cx},${cy-len}
+        C${cx+wid*1.15},${cy-len*0.65} ${cx+wid},${cy-len*0.25} ${cx},${cy}"
+        fill="${outer?c1:c2}" stroke="${cVein}" stroke-width="0.5" opacity="0.97"/>
+      <line x1="${cx}" y1="${cy-len*0.2}" x2="${cx}" y2="${cy-len*0.88}"
+        stroke="${cVein}" stroke-width="0.65" opacity="0.38"/>
+    </g>`;
+  }
+  // Stamens 6
+  let st='';
+  for(let i=0;i<6;i++){
+    const a=(i*60+30+rotOff)*Math.PI/180;
+    const sx=cx+Math.cos(a)*13*sc,sy=cy+Math.sin(a)*13*sc;
+    st+=`<line x1="${cx}" y1="${cy}" x2="${sx}" y2="${sy}" stroke="${cSt}" stroke-width="1.2"/>
+         <circle cx="${sx}" cy="${sy}" r="${2.3*sc}" fill="${cAn}"/>`;
+  }
+  return `<g>
+    <animateTransform attributeName="transform" type="rotate"
+      values="${-3} ${cx} ${cy};${3} ${cx} ${cy};${-3} ${cx} ${cy}"
+      dur="${dur}s" begin="${del}s" repeatCount="indefinite" additive="sum"/>
+    ${petals}
+    <circle cx="${cx}" cy="${cy}" r="${6*sc}" fill="${cCtr}" stroke="${cVein}" stroke-width="0.7"/>
+    ${st}
+  </g>`;
+}
+
+// Hydrangea: cluster of tiny 4-petal florets
+function svgHydrangea(cx,cy,sc,hue,dur,del){
+  const R=24*sc,fr=6.5*sc;
+  let f='';
+  const total=20;
+  for(let i=0;i<total;i++){
+    const ang=(i/total)*Math.PI*2;
+    const tier=i%3;
+    const dist=tier===0?R*0.28:tier===1?R*0.65:R;
+    const fx=cx+Math.cos(ang)*dist,fy=cy+Math.sin(ang)*dist;
+    const fh=hue+(tier*14);
+    for(let p=0;p<4;p++){
+      const pa=p*90+(ang*180/Math.PI)*0.4;
+      const mx=fx+Math.cos(pa*Math.PI/180)*fr;
+      const my=fy+Math.sin(pa*Math.PI/180)*fr;
+      f+=`<ellipse cx="${(fx+mx)/2}" cy="${(fy+my)/2}"
+        rx="${fr*0.58}" ry="${fr*0.38}"
+        transform="rotate(${pa} ${(fx+mx)/2} ${(fy+my)/2})"
+        fill="hsl(${fh},55%,89%)" stroke="hsl(${fh},44%,80%)" stroke-width="0.45" opacity="0.92"/>`;
+    }
+    f+=`<circle cx="${fx}" cy="${fy}" r="${1.7*sc}" fill="hsl(${fh+5},48%,84%)" opacity="0.9"/>`;
+  }
+  return `<g>
+    <animateTransform attributeName="transform" type="rotate"
+      values="-2.5 ${cx} ${cy};2.5 ${cx} ${cy};-2.5 ${cx} ${cy}"
+      dur="${dur}s" begin="${del}s" repeatCount="indefinite" additive="sum"/>
+    <circle cx="${cx}" cy="${cy+2*sc}" r="${R*1.08}" fill="rgba(190,150,170,0.06)"/>
+    ${f}
+  </g>`;
+}
+
+function svgStem(x1,y1,x2,y2,qx,qy,w){
+  return `<path d="M${x1},${y1} Q${qx},${qy} ${x2},${y2}" fill="none" stroke="#78a858" stroke-width="${w}" stroke-linecap="round"/>`;
+}
+
+function svgLeaf(cx,cy,rot,sc){
+  // Realistic leaf shape using path
+  const l=22*sc,w=8*sc;
+  return `<path d="M${cx},${cy} C${cx-w},${cy-l*0.4} ${cx-w*0.6},${cy-l*0.85} ${cx},${cy-l} C${cx+w*0.6},${cy-l*0.85} ${cx+w},${cy-l*0.4} ${cx},${cy}"
+    transform="rotate(${rot} ${cx} ${cy})"
+    fill="#88b862" opacity="0.84"/>`;
+}
+
+// ============================================================
+// BUILD SIDE PANELS
+// ============================================================
+function buildPanel(svgId){
+  const svg=document.getElementById(svgId);
+  let h='';
+
+  // Stems
+  const stemPos=[
+    {x:58,top:710,qx:40},{x:118,top:560,qx:140},{x:72,top:420,qx:55},
+    {x:170,top:290,qx:150},{x:88,top:175,qx:68},{x:200,top:82,qx:180},{x:38,top:340,qx:20}
+  ];
+  stemPos.forEach(s=>{
+    h+=svgStem(s.x,900,s.x,s.top,s.qx,(900+s.top)/2+20,3.8);
+  });
+
+  // Leaves
+  const leafPos=[
+    [48,775,-52,0.9],[132,745,46,1.0],[78,650,-44,0.85],[162,620,40,0.92],
+    [58,510,-46,0.8],[144,475,42,0.88],[86,370,-40,0.82],[178,340,38,0.8],
+    [48,252,-46,0.76],[182,195,36,0.78]
+  ];
+  leafPos.forEach(([cx,cy,r,sc])=>{ h+=svgLeaf(cx,cy,r,sc); });
+
+  // Hydrangeas (back, lower z)
+  h+=svgHydrangea(198,82,1.08,272,5.2,0.3);
+  h+=svgHydrangea(195,490,0.92,282,5.0,0.8);
+  h+=svgHydrangea(28,642,0.78,268,4.8,1.2);
+  h+=svgHydrangea(158,168,0.82,278,5.5,0.5);
+
+  // Lilies (front)
+  h+=svgLily(58,710,1.05,10,352,3.8,0);
+  h+=svgLily(118,560,1.28,-8,356,4.2,0.4);
+  h+=svgLily(72,420,1.1,15,346,3.6,0.8);
+  h+=svgLily(170,290,1.0,-12,353,4.5,0.2);
+  h+=svgLily(88,175,1.22,6,349,3.9,1.0);
+  h+=svgLily(38,340,0.82,20,357,4.1,0.6);
+
+  svg.innerHTML=h;
+}
+
+buildPanel('left-svg');
+buildPanel('right-svg');
+
+// ============================================================
+// FALLING PETALS
+// ============================================================
+(function(){
+  const c=document.getElementById('petal-canvas'),ctx=c.getContext('2d');
+  function resize(){c.width=innerWidth;c.height=innerHeight}
+  resize();addEventListener('resize',resize);
+  const N=42,petals=[];
+  function mkP(){
+    return{
+      x:Math.random()*innerWidth,y:-30-Math.random()*300,
+      size:7+Math.random()*15,vy:0.48+Math.random()*1.1,vx:-0.4+Math.random()*0.8,
+      rot:Math.random()*Math.PI*2,rotV:-0.025+Math.random()*0.05,
+      op:0.35+Math.random()*0.55,
+      hue:Math.random()>0.4?340+Math.random()*25:265+Math.random()*20,
+      sway:Math.random()*Math.PI*2,swayV:0.008+Math.random()*0.018
+    };
+  }
+  for(let i=0;i<N;i++){const p=mkP();p.y=Math.random()*innerHeight;petals.push(p);}
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    petals.forEach(p=>{
+      p.sway+=p.swayV;p.x+=p.vx+Math.sin(p.sway)*0.55;p.y+=p.vy;p.rot+=p.rotV;
+      if(p.y>innerHeight+40||p.x<-50||p.x>innerWidth+50) Object.assign(p,mkP());
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=p.op;
+      const g=ctx.createRadialGradient(0,0,0,0,0,p.size);
+      g.addColorStop(0,`hsl(${p.hue},72%,97%)`);g.addColorStop(1,`hsl(${p.hue},55%,83%)`);
+      ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,p.size*0.44,p.size,0,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ============================================================
+// HEARTS GAME
+// ============================================================
+let score=0,TARGET=12,gameActive=false,gameTimer=null,spawnTimer=null,timeLeft=20;
+
+function startHeartsGame(){
+  document.getElementById('start-btn').style.display='none';
+  score=0;timeLeft=20;gameActive=true;updateScore();
+  gameTimer=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('timer-display').textContent=`⏳ ${timeLeft}с`;
+    if(timeLeft<=0) endHeartsGame();
+  },1000);
+  spawnTimer=setInterval(spawnHeart,750);
+  spawnHeart();
+}
+
+function spawnHeart(){
+  if(!gameActive) return;
+  const field=document.getElementById('hearts-field');
+  const btn=document.createElement('button');
+  btn.className='heart-btn';
+  const icons=['💕','💗','💖','💓','💝','🌸','🌷','✨','🫶'];
+  btn.textContent=icons[Math.floor(Math.random()*icons.length)];
+  btn.style.left=(8+Math.random()*(field.offsetWidth-52))+'px';
+  btn.style.top=(8+Math.random()*(field.offsetHeight-52))+'px';
+  btn.addEventListener('click',()=>{
+    if(!gameActive) return;
+    score++;btn.remove();updateScore();
+    if(score>=TARGET) endHeartsGame();
+  });
+  field.appendChild(btn);
+  setTimeout(()=>{if(btn.parentNode) btn.remove();},2300);
+}
+
+function updateScore(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('progress-fill').style.width=Math.min(score/TARGET*100,100)+'%';
+}
+
+function endHeartsGame(){
+  gameActive=false;clearInterval(gameTimer);clearInterval(spawnTimer);
+  document.querySelectorAll('.heart-btn').forEach(b=>b.remove());
+  if(score>=TARGET){
+    setTimeout(()=>{
+      document.getElementById('phase-hearts').classList.remove('active');
+      document.getElementById('phase-yes').classList.add('active');
+      initNoBtn();
+    },600);
+  } else {
+    document.getElementById('timer-display').textContent='❌ Ещё раз!';
+    setTimeout(()=>{
+      score=0;timeLeft=20;
+      document.getElementById('start-btn').style.display='inline-block';
+      document.getElementById('start-btn').textContent='Попробовать снова 💪';
+      document.getElementById('timer-display').textContent='⏳ 20с';
+      updateScore();
+    },1500);
+  }
+}
+
+// ============================================================
+// YES/NO GAME – escaping "No" button
+// ============================================================
+// Circular list — loops forever
+const noLabels=[
+  'Нет','Стой!','Жан...','Нееет!','😭',
+  'Подожди...','Не нажимай!','Подумай...'
+];
+
+function initNoBtn(){
+  const noBtn=document.getElementById('no-btn');
+  const row=document.getElementById('btn-row');
+  let escapes=0;
+
+  // Detect touch device
+  const isTouchDevice=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+
+  function flee(e){
+    e.preventDefault();
+    // Cycle through labels (mod = loop forever)
+    noBtn.textContent=noLabels[escapes % noLabels.length];
+    escapes++;
+
+    // Teleport to a random spot inside the btn-row area
+    const rowW=row.offsetWidth;
+    const btnW=noBtn.offsetWidth||100;
+    const maxX=Math.max(0,rowW-btnW-16);
+    // Vary Y slightly so button moves around
+    const newX=Math.random()*maxX;
+    const newY=-(8+Math.random()*55);
+    noBtn.style.left=newX+'px';
+    noBtn.style.top=newY+'px';
+  }
+
+  if(isTouchDevice){
+    // On phones: listen for touches on the whole btn-row area.
+    // Button teleports BEFORE the finger lifts, so tap never lands on it.
+    row.addEventListener('touchstart',(e)=>{
+      // Only flee if the touch is within ~60px of the no-button
+      const touch=e.touches[0];
+      const rect=noBtn.getBoundingClientRect();
+      const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+      const dist=Math.hypot(touch.clientX-cx, touch.clientY-cy);
+      if(dist<90) flee(e);
+    },{passive:false});
+  } else {
+    // On desktop: flee on mousemove (hover)
+    noBtn.addEventListener('mousemove',flee);
+  }
+}
+
+// ============================================================
+// FINALE BOUQUET (improved)
+// ============================================================
+function buildFinaleBouquet(){
+  const svg=document.getElementById('finale-svg');
+  let h='';
+
+  // Wrap / ribbon
+  h+=`<path d="M80,408 Q170,382 260,408 Q240,422 170,418 Q100,422 80,408 Z" fill="hsl(355,58%,90%)" opacity="0.88"/>`;
+  h+=`<path d="M105,413 Q170,398 235,413" fill="none" stroke="hsl(355,50%,82%)" stroke-width="1.8"/>`;
+
+  // Stems
+  const sXY=[[92,125],[120,85],[158,58],[196,78],[228,118],[145,155],[190,148]];
+  sXY.forEach(([tx,ty])=>{
+    h+=`<path d="M170,405 Q${tx+(-12+Math.random()*24)},285 ${tx},${ty}" fill="none" stroke="#78a858" stroke-width="3.8" stroke-linecap="round"/>`;
+  });
+
+  // Leaves
+  h+=svgLeaf(108,325,-52,1.05);h+=svgLeaf(228,315,50,1.05);
+  h+=svgLeaf(128,245,-44,0.95);h+=svgLeaf(212,235,42,0.95);
+
+  // Hydrangeas (back layer)
+  h+=svgHydrangea(94,138,1.05,272,5,0);
+  h+=svgHydrangea(238,130,0.95,265,4.8,0.3);
+
+  // Lilies (front, detailed)
+  h+=svgLily(130,88,1.25,5,352,4.5,0);
+  h+=svgLily(162,58,1.38,-5,348,4.2,0.2);
+  h+=svgLily(196,80,1.25,8,356,4.8,0.4);
+  h+=svgLily(100,122,1.05,12,346,4.1,0.6);
+  h+=svgLily(228,115,1.08,-10,352,4.6,0.8);
+  h+=svgLily(162,152,0.88,0,360,5.0,1.0);
+
+  svg.innerHTML=h;
+}
+
+function showFinale(){
+  const el=document.getElementById('finale');
+  el.classList.add('show');
+  buildFinaleBouquet();
+
+  const fc=document.getElementById('finale-canvas'),fctx=fc.getContext('2d');
+  fc.width=innerWidth;fc.height=innerHeight;
+
+  const parts=Array.from({length:130},()=>({
+    x:Math.random()*innerWidth,y:innerHeight+20,
+    size:5+Math.random()*12,
+    vy:-(0.8+Math.random()*2.8),vx:-1+Math.random()*2,
+    type:Math.random()>0.45?'heart':'petal',
+    hue:Math.random()>0.5?340+Math.random()*25:265+Math.random()*20,
+    op:0.55+Math.random()*0.45,
+    rot:Math.random()*Math.PI*2,rotV:-0.03+Math.random()*0.06
+  }));
+
+  let raf;
+  function anim(){
+    fctx.clearRect(0,0,fc.width,fc.height);
+    parts.forEach(p=>{
+      p.y+=p.vy;p.x+=p.vx;p.rot+=p.rotV;
+      if(p.y<-40){p.y=innerHeight+20;p.x=Math.random()*innerWidth;}
+      fctx.save();fctx.globalAlpha=p.op;
+      fctx.fillStyle=`hsl(${p.hue},68%,${p.type==='heart'?74:92}%)`;
+      if(p.type==='heart'){
+        fctx.translate(p.x,p.y);fctx.scale(p.size/14,p.size/14);
+        fctx.beginPath();fctx.moveTo(0,-6);
+        fctx.bezierCurveTo(3,-12,14,-9,14,1);
+        fctx.bezierCurveTo(14,8,7,14,0,20);
+        fctx.bezierCurveTo(-7,14,-14,8,-14,1);
+        fctx.bezierCurveTo(-14,-9,-3,-12,0,-6);
+        fctx.closePath();fctx.fill();
+      } else {
+        fctx.translate(p.x,p.y);fctx.rotate(p.rot);
+        fctx.beginPath();fctx.ellipse(0,0,p.size*0.42,p.size,0,0,Math.PI*2);fctx.fill();
+      }
+      fctx.restore();
+    });
+    raf=requestAnimationFrame(anim);
+  }
+  anim();
+
+  el.addEventListener('click',()=>{
+    cancelAnimationFrame(raf);
+    el.style.transition='opacity 0.5s';el.style.opacity='0';
+    setTimeout(()=>{el.style.display='none';el.style.opacity='';},550);
+  },{once:true});
+}
+</script>
+</body>
+</html>
